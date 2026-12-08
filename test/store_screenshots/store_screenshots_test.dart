@@ -436,24 +436,13 @@ class _FeatureGraphic extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'ORBITRON',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 78,
-                    height: 1,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 8,
-                    decoration: TextDecoration.none,
-                  ),
-                ),
-                const Text(
-                  'TACTICS',
+                  'ARCHION',
                   style: TextStyle(
                     color: Color(0xFFFFC107),
-                    fontSize: 78,
+                    fontSize: 96,
                     height: 1.1,
                     fontWeight: FontWeight.bold,
-                    letterSpacing: 8,
+                    letterSpacing: 10,
                     decoration: TextDecoration.none,
                   ),
                 ),

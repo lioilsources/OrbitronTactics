@@ -127,17 +127,21 @@ class UpgradeCard extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: canUpgrade ? onUpgrade : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: canUpgrade
-                        ? Colors.amber.shade800
-                        : Colors.grey.shade800,
-                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    // Dark text on amber and light text on grey: white
+                    // text on orange was unreadable on a phone.
+                    backgroundColor: Colors.amber,
+                    foregroundColor: Colors.black,
+                    disabledBackgroundColor: Colors.grey.shade800,
+                    disabledForegroundColor: Colors.grey.shade300,
+                    padding: const EdgeInsets.symmetric(vertical: 8),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(6),
                     ),
                   ),
                   child: Text(
                     cost < 0 ? l10n.upgradeMax : l10n.creditsAmount(cost),
-                    style: const TextStyle(fontSize: 11),
+                    style: const TextStyle(
+                        fontSize: 15, fontWeight: FontWeight.bold),
                   ),
                 ),
               )

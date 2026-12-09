@@ -1,1 +1,1 @@
-šachy,strategie,desková hra,taktika,vesmír,lodě,bitva,střílečka,multiplayer,AI,arkáda,souboj
+šachy,strategie,desková hra,taktika,hexagon,fantasy,rytíři,vesmír,bitva,multiplayer,AI,souboj

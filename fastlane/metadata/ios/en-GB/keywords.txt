@@ -1,1 +1,1 @@
-chess,strategy,board game,tactics,space,spaceship,battle,shooter,AI,multiplayer,arcade,duel,fleet
+chess,strategy,board game,tactics,hexagon,fantasy,knights,space,battle,AI,multiplayer,arcade,duel

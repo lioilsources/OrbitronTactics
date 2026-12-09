@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbitron_tactics/core/ai/ai_difficulty.dart';
 import 'package:orbitron_tactics/core/ai/battle_ai.dart';
+import 'package:orbitron_tactics/core/game_logic/board/board_spec.dart';
 import 'package:orbitron_tactics/core/game_logic/engine/battle_engine.dart';
 import 'package:orbitron_tactics/core/game_logic/models/battle_state.dart';
 import 'package:orbitron_tactics/core/game_logic/models/piece.dart';
@@ -34,6 +35,7 @@ import 'package:orbitron_tactics/features/comcenter/presentation/screens/comcent
 import 'package:orbitron_tactics/features/game/data/game_repository.dart';
 import 'package:orbitron_tactics/features/game/presentation/providers/game_state_provider.dart';
 import 'package:orbitron_tactics/features/game/presentation/providers/lobby_providers.dart';
+import 'package:orbitron_tactics/features/game/presentation/providers/piece_skin_provider.dart';
 import 'package:orbitron_tactics/features/game/presentation/screens/game_screen.dart';
 import 'package:orbitron_tactics/features/onboarding/presentation/how_to_play_screen.dart';
 import 'package:orbitron_tactics/features/progress/data/fleet_progress_store.dart';
@@ -239,12 +241,14 @@ Future<ProviderContainer> _container(Locale locale) async {
 }
 
 /// Plays a few quiet moves each way so the board looks lived in.
-void _playOpening(ProviderContainer container, String name) {
+void _playOpening(ProviderContainer container, String name,
+    {BoardSpec spec = BoardSpec.classic8}) {
   final game = container.read(gameStateProvider.notifier)
     ..startSinglePlayerGame(
         profile: AiProfile.medium,
         humanColor: PlayerColor.white,
-        humanName: name);
+        humanName: name,
+        spec: spec);
   final random = Random(5);
 
   ({Position from, Position to})? quietMove(PlayerColor color) {
@@ -352,6 +356,14 @@ Future<void> _shootAll(WidgetTester tester, Locale locale) async {
   await scene.show(const GameScreen());
   await _shoot(tester, '${_device.folder}/$lang/02_board.png');
 
+  // The hexagon board in a figure world: tilted, figures standing.
+  container.read(pieceSkinProvider.notifier).select(PieceSkin.romeCarthage);
+  _playOpening(container, lang == 'cs' ? 'Honza' : 'Alex',
+      spec: BoardSpec.hex6);
+  await scene.show(const GameScreen());
+  await _shoot(tester, '${_device.folder}/$lang/03_hex_board.png');
+  container.read(pieceSkinProvider.notifier).select(PieceSkin.classic);
+
   final battle = container.read(battleStateProvider.notifier);
   battle.startBattle(initial: _midBattle(), attackerColor: PlayerColor.white);
   await scene.show(BattleScreen(
@@ -367,24 +379,24 @@ Future<void> _shootAll(WidgetTester tester, Locale locale) async {
       ManeuverFamily.volley,
     ]),
   ));
-  await _shoot(tester, '${_device.folder}/$lang/03_battle.png');
+  await _shoot(tester, '${_device.folder}/$lang/04_battle.png');
   battle.stopBattle();
   await tester.pump();
 
   await scene.show(const ComcenterScreen());
-  await _shoot(tester, '${_device.folder}/$lang/04_fleet.png');
+  await _shoot(tester, '${_device.folder}/$lang/05_fleet.png');
 
   await tester.tap(find.text(lang == 'cs' ? 'MANÉVRY' : 'MANEUVERS'));
   await tester.pumpAndSettle();
   await tester.tap(find.text(lang == 'cs' ? 'JEZDEC' : 'KNIGHT'));
   await tester.pumpAndSettle();
   await _settle(tester);
-  await _shoot(tester, '${_device.folder}/$lang/05_maneuvers.png');
+  await _shoot(tester, '${_device.folder}/$lang/06_maneuvers.png');
 
   await tester.tap(find.text(lang == 'cs' ? 'OBCHOD' : 'STORE'));
   await tester.pumpAndSettle();
   await _settle(tester);
-  await _shoot(tester, '${_device.folder}/$lang/06_store.png');
+  await _shoot(tester, '${_device.folder}/$lang/07_store.png');
 
   await scene.show(const HowToPlayScreen());
   await tester.tap(find.text(lang == 'cs' ? 'DÁL' : 'NEXT'));
@@ -392,7 +404,7 @@ Future<void> _shootAll(WidgetTester tester, Locale locale) async {
   await tester.tap(find.text(lang == 'cs' ? 'DÁL' : 'NEXT'));
   await tester.pumpAndSettle();
   await _settle(tester);
-  await _shoot(tester, '${_device.folder}/$lang/07_how_to_play.png');
+  await _shoot(tester, '${_device.folder}/$lang/08_how_to_play.png');
 }
 
 /// The Play Store's 1024 x 500 banner: the title over a fleet in formation.

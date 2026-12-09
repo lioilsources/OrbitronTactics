@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbitron_tactics/core/ai/ai_difficulty.dart';
 import 'package:orbitron_tactics/core/ai/battle_ai.dart';
+import 'package:orbitron_tactics/core/game_logic/board/board_spec.dart';
 import 'package:orbitron_tactics/core/game_logic/engine/battle_engine.dart';
 import 'package:orbitron_tactics/core/game_logic/models/battle_state.dart';
 import 'package:orbitron_tactics/core/game_logic/models/piece.dart';
@@ -242,12 +243,14 @@ Future<ProviderContainer> _container(Locale locale) async {
 }
 
 /// Plays a few quiet moves each way so the board looks lived in.
-void _playOpening(ProviderContainer container, String name) {
+void _playOpening(ProviderContainer container, String name,
+    {BoardSpec spec = BoardSpec.classic8}) {
   final game = container.read(gameStateProvider.notifier)
     ..startSinglePlayerGame(
         profile: AiProfile.medium,
         humanColor: PlayerColor.white,
-        humanName: name);
+        humanName: name,
+        spec: spec);
   final random = Random(5);
 
   ({Position from, Position to})? quietMove(PlayerColor color) {
@@ -358,6 +361,14 @@ Future<void> _shootAll(WidgetTester tester, Locale locale) async {
   await scene.show(const GameScreen());
   await _shoot(tester, '${_device.folder}/$lang/02_board.png');
 
+  // The hexagon board in a figure world: tilted, figures standing.
+  container.read(pieceSkinProvider.notifier).select(PieceSkin.romeCarthage);
+  _playOpening(container, lang == 'cs' ? 'Honza' : 'Alex',
+      spec: BoardSpec.hex6);
+  await scene.show(const GameScreen());
+  await _shoot(tester, '${_device.folder}/$lang/03_hex_board.png');
+  container.read(pieceSkinProvider.notifier).select(PieceSkin.classic);
+
   final battle = container.read(battleStateProvider.notifier);
   battle.startBattle(initial: _midBattle(), attackerColor: PlayerColor.white);
   await scene.show(BattleScreen(
@@ -373,24 +384,24 @@ Future<void> _shootAll(WidgetTester tester, Locale locale) async {
       ManeuverFamily.volley,
     ]),
   ));
-  await _shoot(tester, '${_device.folder}/$lang/03_battle.png');
+  await _shoot(tester, '${_device.folder}/$lang/04_battle.png');
   battle.stopBattle();
   await tester.pump();
 
   await scene.show(const ComcenterScreen());
-  await _shoot(tester, '${_device.folder}/$lang/04_fleet.png');
+  await _shoot(tester, '${_device.folder}/$lang/05_fleet.png');
 
   await tester.tap(find.text(lang == 'cs' ? 'MANÉVRY' : 'MANEUVERS'));
   await tester.pumpAndSettle();
   await tester.tap(find.text(lang == 'cs' ? 'JEZDEC' : 'KNIGHT'));
   await tester.pumpAndSettle();
   await _settle(tester);
-  await _shoot(tester, '${_device.folder}/$lang/05_maneuvers.png');
+  await _shoot(tester, '${_device.folder}/$lang/06_maneuvers.png');
 
   await tester.tap(find.text(lang == 'cs' ? 'OBCHOD' : 'STORE'));
   await tester.pumpAndSettle();
   await _settle(tester);
-  await _shoot(tester, '${_device.folder}/$lang/06_store.png');
+  await _shoot(tester, '${_device.folder}/$lang/07_store.png');
 
   await scene.show(const HowToPlayScreen());
   await tester.tap(find.text(lang == 'cs' ? 'DÁL' : 'NEXT'));
@@ -398,7 +409,7 @@ Future<void> _shootAll(WidgetTester tester, Locale locale) async {
   await tester.tap(find.text(lang == 'cs' ? 'DÁL' : 'NEXT'));
   await tester.pumpAndSettle();
   await _settle(tester);
-  await _shoot(tester, '${_device.folder}/$lang/07_how_to_play.png');
+  await _shoot(tester, '${_device.folder}/$lang/08_how_to_play.png');
 }
 
 /// The Play Store's 1024 x 500 banner: the title over a fleet in formation.
@@ -409,13 +420,25 @@ class _FeatureGraphic extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const ships = [
-      (FleetSkin.solarCrusade, PieceType.queen, 150.0, 40.0),
-      (FleetSkin.voidHive, PieceType.rook, 120.0, 250.0),
-      (FleetSkin.neonRunners, PieceType.knight, 130.0, 170.0),
-      (FleetSkin.abyssalTide, PieceType.bishop, 110.0, 310.0),
-      (FleetSkin.ironArmada, PieceType.king, 125.0, 90.0),
+    // One ship for Space, then figures from the free and premium worlds:
+    // the back row smaller, the front row facing each other.
+    const units = [
+      ('assets/pieces/heaven_hell/queen_white.png', false, 150.0, 600.0, 40.0),
+      ('assets/pieces/samurai_yokai/king_black.png', true, 150.0, 860.0, 40.0),
+      ('assets/pieces/dwarves_dragons/knight_black.png', true, 160.0, 730.0, 70.0),
+      ('assets/pieces/rome_carthage/king_white.png', false, 200.0, 540.0, 240.0),
+      ('assets/pieces/knights_orcs/knight_white.png', false, 190.0, 680.0, 280.0),
+      ('assets/pieces/knights_orcs/rook_black.png', true, 200.0, 830.0, 240.0),
     ];
+    final ship = FleetSkin.solarCrusade.assetFor(
+        PieceType.queen, PlayerColor.white);
+    Widget unit(String asset, bool mirrored, double size) {
+      final image = Image.asset(asset, width: size, height: size);
+      return mirrored
+          ? Transform.flip(flipX: true, child: image)
+          : image;
+    }
+
     return Container(
       width: 1024,
       height: 500,
@@ -428,12 +451,19 @@ class _FeatureGraphic extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          for (final (skin, type, size, top) in ships)
+          Positioned(
+            left: 450,
+            top: 0,
+            child: Transform.rotate(
+              angle: 0.35,
+              child: Image.asset(ship, width: 170, height: 170),
+            ),
+          ),
+          for (final (asset, mirrored, size, left, top) in units)
             Positioned(
-              left: 560 + (top % 5) * 3 + ships.indexOf((skin, type, size, top)) * 70,
+              left: left,
               top: top,
-              child: Image.asset(skin.assetFor(type, PlayerColor.white),
-                  width: size * 1.6, height: size * 1.6),
+              child: unit(asset, mirrored, size),
             ),
           Positioned(
             left: 56,
@@ -442,24 +472,13 @@ class _FeatureGraphic extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'ORBITRON',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 78,
-                    height: 1,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 8,
-                    decoration: TextDecoration.none,
-                  ),
-                ),
-                const Text(
-                  'TACTICS',
+                  'ARCHION',
                   style: TextStyle(
                     color: Color(0xFFFFC107),
-                    fontSize: 78,
+                    fontSize: 96,
                     height: 1.1,
                     fontWeight: FontWeight.bold,
-                    letterSpacing: 8,
+                    letterSpacing: 10,
                     decoration: TextDecoration.none,
                   ),
                 ),
@@ -467,7 +486,8 @@ class _FeatureGraphic extends StatelessWidget {
                 SizedBox(
                   width: 480,
                   child: Text(
-                    tagline,
+                    // One sentence per line.
+                    tagline.replaceFirst('. ', '.\n'),
                     style: const TextStyle(
                       color: Colors.white70,
                       fontSize: 24,
@@ -489,8 +509,8 @@ void main() {
   setUpAll(_loadFonts);
 
   for (final (lang, tagline) in const [
-    ('en', 'Chess-like tactics. Every capture is a real-time space battle.'),
-    ('cs', 'Taktika jako šachy. Každé braní je bitva lodí v reálném čase.'),
+    ('en', 'Chess-like tactics. Every capture is a real-time battle.'),
+    ('cs', 'Taktika jako šachy. Každé braní je bitva v reálném čase.'),
   ]) {
     testWidgets('feature graphic in $lang', (tester) async {
       tester.view.physicalSize = const Size(1024, 500);

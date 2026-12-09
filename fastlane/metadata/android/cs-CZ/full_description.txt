@@ -1,4 +1,4 @@
-Archion je strategická hra pro dva, která se hraje jako šachy a bojuje se v ní jako v arkádové střílečce.
+Archion je strategická hra pro dva, která se hraje jako šachy a bojuje se v ní jako v arkádě.
 
 TŘI CESTY K VÍTĚZSTVÍ
 • Na konci tahu drž všech pět silových polí
@@ -8,17 +8,23 @@ TŘI CESTY K VÍTĚZSTVÍ
 FIGURKY S VLASTNÍMI PRAVIDLY
 Pěšci útočí šikmo a nikdy nejdou rovně vpřed. Střelci odstřelují přes frontu. Jezdce zastaví věž těsně před ním. Přijdeš o krále nebo královnu a ten, kdo zbyl, se stane Posledním bojovníkem.
 
+DVĚ ŠACHOVNICE
+Hraj na klasické šachovnici 8×8 nebo na šestiúhelníkové s šestibokými poli, proti AI i s kamarádem na jednom zařízení.
+
 KAŽDÉ BRANÍ JE BITVA
-Obě figurky se promění v lodě a utkají se v aréně v reálném čase. Uhýbej, stoupej a klesej; střela zasáhne jen loď ve své výšce. Zvedni štít, utrať energii a gesty kresli manévry: looping, výkrut, průlet i podpisový manévr každé lodi. Po 45 sekundách přichází náhlá smrt, takže se žádný souboj nevleče.
+Obě figurky se utkají v aréně v reálném čase. Ve světě Vesmír létají jako lodě: uhýbej, stoupej a klesej; střela zasáhne jen cíl ve své výšce. V Římě × Kartágu, Rytířích × Orcích, Nebi × Pekle a dalších světech sestoupí z desky samy figurky: střelci a královny střílejí, pěšci, jezdci, věže a králové se pouštějí do boje zblízka. Gesty kreslíš manévry: looping, výkrut, průlet i podpisový manévr každé jednotky. Po 45 sekundách přichází náhlá smrt, takže se žádný souboj nevleče.
+
+SEDMNÁCT SVĚTŮ
+Vesmír, Řím × Kartágo, Rytíři × Orkové a Nebe × Peklo jsou zdarma. Dalších třináct, například Samurajové × Yōkai nebo Trpaslíci × Draci, si můžeš dokoupit. Online hry se bojují ve Vesmíru.
 
 HRAJ PO SVÉM
 • Sám proti AI v zařízení na Easy, Medium nebo Hard
 • Dva hráči na jednom zařízení
 • Online a přes místní WiFi
 
-VYBUDUJ SI FLOTILU
-Vyhrané bitvy přinášejí kredity na vylepšení jednotek a nové manévry. V Comcentru si vybereš flotilu a jednu z mnoha sad figurek. Krátký návod při prvním spuštění vysvětlí pravidla.
+VYBUDUJ SI ARMÁDU
+Vyhrané bitvy přinášejí kredity na vylepšení jednotek a nové manévry. V Comcentru si vybereš svět a flotilu. Krátký návod při prvním spuštění vysvětlí pravidla.
 
-Celá hra je zdarma, bez reklam a bez účtu. Volitelné jednorázové nákupy přidávají prémiové flotily, balíčky manévrů a retro chiptune hudbu. Obnovení nákupů najdeš v záložce Obchod.
+Celá hra je zdarma, bez reklam a bez účtu. Volitelné jednorázové nákupy přidávají prémiové světy, prémiové flotily pro svět Vesmír, balíčky manévrů a retro chiptune hudbu; mění vzhled a zvuk hry, ne to, kdo vyhraje. Obnovení nákupů najdeš v záložce Obchod.
 
 Hra je v češtině a angličtině.

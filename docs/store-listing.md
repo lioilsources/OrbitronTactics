@@ -11,6 +11,7 @@ test/store_screenshots`; regenerate after any UI change.
 | `docs/store/screenshots_ios/{en,cs}/…` | App Store iPhone 6.9", 1320 x 2868, same order |
 | `docs/store/screenshots_ipad/{en,cs}/…` | App Store iPad 13", 2064 x 2752, same order |
 | `docs/store/feature_graphic_{en,cs}.png` | Play feature graphic, 1024 x 500, per language |
+| `fastlane/metadata/android/{en-US,cs-CZ}/images/icon.png` | Play hi-res icon, 512 x 512, from `assets/icon/icon.png`; the App Store icon comes from the build |
 
 Tablet screenshots (7" and 10") are optional on Play and not made.
 
@@ -19,76 +20,14 @@ Tablet screenshots (7" and 10") are optional on Play and not made.
 | | English | Čeština |
 |---|---|---|
 | App name (30) | Archion | Archion |
-| Short description (80) | Chess-like tactics where every capture is a real-time space battle. | Taktika jako šachy, kde je každé braní bitva vesmírných lodí v reálném čase. |
+| Short description (80) | Chess-like tactics where every capture is a real-time battle. | Taktika jako šachy, kde je každé braní bitva v reálném čase. |
 
-## Full description — English
+## Full description
 
-Archion is a strategy game for two that plays like chess and fights
-like an arcade shooter.
-
-THREE WAYS TO WIN
-• Hold all five power fields at the end of your turn
-• Capture both the enemy King and Queen
-• Slip a Pawn through to the enemy's back rank
-
-PIECES WITH A TWIST
-Pawns strike diagonally and never step straight ahead. Bishops snipe over
-the front line. Knights are blocked by a Rook right in front. Lose your King
-or Queen and the survivor becomes the Last Warrior.
-
-EVERY CAPTURE IS A BATTLE
-The two pieces fight it out in a real-time arena: as ships in the Space
-world, as the figures themselves in Rome × Carthage, Knights × Orcs,
-Heaven × Hell and the other worlds. Dodge, climb and dive; a shot only hits
-at its target's own altitude. Draw gestures to fly maneuvers: loops, barrel
-rolls, dashes and a signature move for every unit.
-
-PLAY YOUR WAY
-• Single player against an AI on Easy, Medium or Hard
-• Two players on one device
-• Online and local WiFi multiplayer
-
-BUILD YOUR FLEET
-Win battles to earn credits, upgrade your units and learn new maneuvers.
-
-The whole game is free, with no ads. Optional purchases add premium
-worlds, premium fleets (flown in the Space world), maneuver packs and a
-retro chiptune soundtrack; they change how the game looks and sounds, not
-who wins.
-
-## Plný popis — čeština
-
-Archion je strategická hra pro dva, která se hraje jako šachy a
-bojuje se v ní jako v arkádové střílečce.
-
-TŘI CESTY K VÍTĚZSTVÍ
-• Na konci tahu drž všech pět silových polí
-• Vezmi soupeři krále i královnu
-• Protlač pěšce až na soupeřovu zadní řadu
-
-FIGURKY S VLASTNÍMI PRAVIDLY
-Pěšci útočí šikmo a nikdy nejdou rovně vpřed. Střelci odstřelují přes
-frontu. Jezdce zastaví věž těsně před ním. Přijdeš o krále nebo královnu
-a ten, kdo zbyl, se stane Posledním bojovníkem.
-
-KAŽDÉ BRANÍ JE BITVA
-Obě figurky se utkají v aréně v reálném čase: ve světě Vesmír jako lodě,
-v Římě × Kartágu, Rytířích × Orcích, Nebi × Pekle a dalších světech samy
-za sebe. Uhýbej, stoupej a klesej; střela zasáhne jen cíl ve své výšce.
-Gesty kreslíš manévry: looping, výkrut, průlet i podpisový manévr každé
-jednotky.
-
-HRAJ PO SVÉM
-• Sám proti AI na Easy, Medium nebo Hard
-• Dva hráči na jednom zařízení
-• Online a přes místní WiFi
-
-VYBUDUJ SI FLOTILU
-Vyhrané bitvy přinášejí kredity na vylepšení jednotek a nové manévry.
-
-Celá hra je zdarma a bez reklam. Volitelné nákupy přidávají prémiové
-světy, prémiové flotily (létají ve světě Vesmír), balíčky manévrů a retro chiptune hudbu; mění vzhled a zvuk hry,
-ne to, kdo vyhraje.
+The store texts live in `fastlane/metadata/`: Play in
+`android/{en-US,cs-CZ}/full_description.txt`, App Store in
+`ios/<locale>/description.txt` (the same text), with the subtitle,
+promotional text and keywords next to them.
 
 ## In-app products (one-time, non-consumable)
 

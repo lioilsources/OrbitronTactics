@@ -10,6 +10,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:cute_kid_fonts/cute_kid_fonts_testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -34,6 +35,7 @@ import 'package:orbitron_tactics/features/comcenter/presentation/screens/comcent
 import 'package:orbitron_tactics/features/game/data/game_repository.dart';
 import 'package:orbitron_tactics/features/game/presentation/providers/game_state_provider.dart';
 import 'package:orbitron_tactics/features/game/presentation/providers/lobby_providers.dart';
+import 'package:orbitron_tactics/features/game/presentation/providers/piece_skin_provider.dart';
 import 'package:orbitron_tactics/features/game/presentation/screens/game_screen.dart';
 import 'package:orbitron_tactics/features/onboarding/presentation/how_to_play_screen.dart';
 import 'package:orbitron_tactics/features/progress/data/fleet_progress_store.dart';
@@ -117,6 +119,7 @@ Future<void> _loadFonts() async {
     await loader.load();
   }
 
+  await loadKidFonts();
   await load('Roboto', [
     'Roboto-Regular.ttf',
     'Roboto-Medium.ttf',
@@ -345,8 +348,11 @@ Future<void> _shootAll(WidgetTester tester, Locale locale) async {
   addTearDown(container.dispose);
   final scene = _Scene(tester, container, locale);
 
+  // The lobby shows a figure world, the rest of the shots Space.
+  container.read(pieceSkinProvider.notifier).select(PieceSkin.romeCarthage);
   await scene.show(const OrbitronTacticsApp().home);
   await _shoot(tester, '${_device.folder}/$lang/01_lobby.png');
+  container.read(pieceSkinProvider.notifier).select(PieceSkin.classic);
 
   _playOpening(container, lang == 'cs' ? 'Honza' : 'Alex');
   await scene.show(const GameScreen());

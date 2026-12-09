@@ -257,6 +257,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0+7.7.0"
+  cute_kid_fonts:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: "v0.2.1"
+      resolved-ref: "84c129d6a9f9d984dcd93ada1ba704440f094e4a"
+      url: "https://github.com/lioilsources/CuteKidFonts.git"
+    source: git
+    version: "0.2.1"
   dart_jsonwebtoken:
     dependency: transitive
     description:

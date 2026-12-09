@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cute_kid_fonts/cute_kid_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -19,6 +20,8 @@ import '../../../onboarding/presentation/how_to_play_screen.dart';
 import '../../../onboarding/presentation/onboarding_provider.dart';
 import '../../../telemetry/presentation/telemetry_provider.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../battle/data/fleet_skin.dart';
+import '../../../battle/data/unit_art.dart';
 import '../providers/piece_skin_provider.dart';
 
 // Last single-player setup picked in the lobby, kept for the app session.
@@ -295,250 +298,206 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
     final waitingGames = online ? ref.watch(waitingGamesProvider) : null;
     final l10n = context.l10n;
 
+    final kid = KidTheme.of(context);
+
     return Scaffold(
-      backgroundColor: const Color(0xFF1A1A2E),
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.help_outline),
-            tooltip: context.l10n.howToPlayTooltip,
-            onPressed: _showHowToPlay,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF3B2A8C), Color(0xFF2A4BA0), Color(0xFF1E6F8C)],
           ),
-          IconButton(
-            icon: const Icon(Icons.military_tech),
-            tooltip: l10n.comcenterTooltip,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ComcenterScreen()),
-            ),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Player name input
-              TextField(
-                controller: _nameController,
-                style: const TextStyle(color: Colors.white),
-                decoration: InputDecoration(
-                  labelText: l10n.lobbyYourName,
-                  labelStyle: TextStyle(color: Colors.grey.shade400),
-                  enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Colors.grey.shade700),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderSide: const BorderSide(color: Colors.indigo),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              const _BoardPicker(),
-              const SizedBox(height: 8),
-              const _WorldRow(),
-              const SizedBox(height: 12),
-
-              // Single player against the AI
-              ElevatedButton.icon(
-                onPressed: _isLoading ? null : _startSinglePlayer,
-                icon: const Icon(Icons.smart_toy),
-                label: Text(l10n.lobbySinglePlayer),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.deepPurple,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Action buttons
-              Row(
+        ),
+        child: SafeArea(
+          child: Center(
+            // Tablets keep a phone-width column.
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: _isLoading ? null : _createGame,
-                      icon: const Icon(Icons.add),
-                      label: Text(l10n.lobbyCreateGame),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.indigo,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _isLoading ? null : _startLocalGame,
-                      icon: const Icon(Icons.people),
-                      label: Text(l10n.lobbyLocalGame),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white70,
-                        side: BorderSide(color: Colors.grey.shade700),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              // Local WiFi buttons
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _isLoading ? null : _hostLocalWifi,
-                      icon: const Icon(Icons.wifi, size: 16),
-                      label: Text(l10n.lobbyHostWifi),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.greenAccent,
-                        side: const BorderSide(color: Colors.green),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _isLoading ? null : _joinLocalWifi,
-                      icon: const Icon(Icons.wifi_find, size: 16),
-                      label: Text(l10n.lobbyJoinWifi),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.greenAccent,
-                        side: const BorderSide(color: Colors.green),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.lobbyWifiHint,
-                style: TextStyle(color: Colors.green.shade700, fontSize: 11),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-
-              // Waiting games list
-              Text(
-                l10n.lobbyOpenGames,
-                style: TextStyle(
-                  color: Colors.grey.shade400,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              Expanded(
-                child: waitingGames == null
-                    ? Center(
-                        child: OutlinedButton.icon(
-                          onPressed: () => ref
-                              .read(onlineLobbyProvider.notifier)
-                              .state = true,
-                          icon: const Icon(Icons.public),
-                          label: Text(l10n.lobbyShowOpenGames),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white70,
-                            side: BorderSide(color: Colors.grey.shade700),
-                          ),
-                        ),
-                      )
-                    : waitingGames.when(
-                  data: (games) {
-                    if (games.isEmpty) {
-                      return Center(
-                        child: Text(
-                          l10n.lobbyNoOpenGames,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.grey.shade600),
-                        ),
-                      );
-                    }
-                    return ListView.builder(
-                      itemCount: games.length,
-                      itemBuilder: (context, index) {
-                        final game = games[index];
-                        final age = DateTime.now().difference(game.createdAt);
-                        final ageText = age.inMinutes < 1
-                            ? l10n.lobbyJustNow
-                            : l10n.lobbyMinutesAgo(age.inMinutes);
-
-                        return Card(
-                          color: const Color(0xFF16213E),
-                          child: ListTile(
-                            leading: const CircleAvatar(
-                              backgroundColor: Colors.indigo,
-                              child:
-                                  Icon(Icons.person, color: Colors.white),
-                            ),
-                            title: Text(
-                              game.hostName,
-                              style: const TextStyle(color: Colors.white),
-                            ),
-                            subtitle: Text(
-                              ageText,
-                              style: TextStyle(color: Colors.grey.shade500),
-                            ),
-                            trailing: ElevatedButton(
-                              onPressed: _isLoading
-                                  ? null
-                                  : () => _joinGame(game),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.green.shade700,
-                              ),
-                              child: Text(l10n.lobbyJoin),
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                  loading: () => const Center(
-                    child: CircularProgressIndicator(),
-                  ),
-                  error: (err, _) => Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+                    child: Row(
                       children: [
-                        Icon(Icons.cloud_off,
-                            color: Colors.grey.shade600, size: 48),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.lobbyCannotConnect,
-                          style: TextStyle(color: Colors.grey.shade500),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '$err',
-                          style: TextStyle(
-                            color: Colors.grey.shade700,
-                            fontSize: 11,
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: BubbleText(
+                              l10n.appTitle,
+                              palette: KidPalette.lemon,
+                              size: 44,
+                            ),
                           ),
-                          textAlign: TextAlign.center,
+                        ),
+                        _RoundIconButton(
+                          icon: Icons.help_outline_rounded,
+                          color: const Color(0xFF4FC3F7),
+                          tooltip: l10n.howToPlayTooltip,
+                          onPressed: _showHowToPlay,
+                        ),
+                        const SizedBox(width: 8),
+                        _RoundIconButton(
+                          icon: Icons.military_tech_rounded,
+                          color: const Color(0xFFFFB74D),
+                          tooltip: l10n.comcenterTooltip,
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const ComcenterScreen(),
+                            ),
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ),
-              ),
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                      children: [
+                        // Player name
+                        TextField(
+                          controller: _nameController,
+                          style: kid.style(
+                            KidRole.body,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          decoration: InputDecoration(
+                            labelText: l10n.lobbyYourName,
+                            labelStyle: kid.style(
+                              KidRole.body,
+                              color: Colors.white70,
+                              size: 16,
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.face_rounded,
+                              color: Color(0xFFFFDC5C),
+                              size: 30,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white.withValues(alpha: 0.12),
+                            border: OutlineInputBorder(
+                              borderSide: BorderSide.none,
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        const _WorldCard(),
+                        const SizedBox(height: 16),
+                        const _BoardPicker(),
+                        const SizedBox(height: 20),
 
-              if (_isLoading)
-                const Padding(
-                  padding: EdgeInsets.only(top: 8),
-                  child: LinearProgressIndicator(),
-                ),
-            ],
+                        _KidButton(
+                          label: l10n.lobbySinglePlayer,
+                          icon: Icons.smart_toy_rounded,
+                          color: const Color(0xFFFF8A3D),
+                          big: true,
+                          onPressed: _isLoading ? null : _startSinglePlayer,
+                        ),
+                        const SizedBox(height: 14),
+                        _KidButton(
+                          label: l10n.lobbyLocalGame,
+                          icon: Icons.people_alt_rounded,
+                          color: const Color(0xFF43B581),
+                          onPressed: _isLoading ? null : _startLocalGame,
+                        ),
+                        const SizedBox(height: 24),
+
+                        // Playing with someone on another device
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _KidButton(
+                                      label: l10n.lobbyHostWifi,
+                                      icon: Icons.wifi_rounded,
+                                      color: const Color(0xFF26A69A),
+                                      small: true,
+                                      onPressed: _isLoading
+                                          ? null
+                                          : _hostLocalWifi,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: _KidButton(
+                                      label: l10n.lobbyJoinWifi,
+                                      icon: Icons.wifi_find_rounded,
+                                      color: const Color(0xFF26A69A),
+                                      small: true,
+                                      onPressed: _isLoading
+                                          ? null
+                                          : _joinLocalWifi,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                l10n.lobbyWifiHint,
+                                textAlign: TextAlign.center,
+                                style: kid.style(
+                                  KidRole.body,
+                                  color: Colors.white60,
+                                  size: 13,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              _KidButton(
+                                label: l10n.lobbyCreateGame,
+                                icon: Icons.add_rounded,
+                                color: const Color(0xFF5C6BC0),
+                                small: true,
+                                onPressed: _isLoading ? null : _createGame,
+                              ),
+                              if (waitingGames == null) ...[
+                                const SizedBox(height: 10),
+                                _KidButton(
+                                  label: l10n.lobbyShowOpenGames,
+                                  icon: Icons.public_rounded,
+                                  color: const Color(0xFF5C6BC0),
+                                  small: true,
+                                  onPressed: () =>
+                                      ref
+                                              .read(
+                                                onlineLobbyProvider.notifier,
+                                              )
+                                              .state =
+                                          true,
+                                ),
+                              ],
+                              if (waitingGames != null) ...[
+                                const SizedBox(height: 10),
+                                _OpenGames(
+                                  games: waitingGames,
+                                  busy: _isLoading,
+                                  onJoin: _joinGame,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        if (_isLoading)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 8),
+                            child: LinearProgressIndicator(),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -677,40 +636,241 @@ class _FleetRow extends ConsumerWidget {
   }
 }
 
-/// Classic or hex board for the next single player or local game.
+/// A chunky, rounded button with a darker edge under it, sized for small
+/// fingers.
+class _KidButton extends StatelessWidget {
+  const _KidButton({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.onPressed,
+    this.big = false,
+    this.small = false,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color color;
+  final VoidCallback? onPressed;
+  final bool big;
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    final face = enabled ? color : color.withValues(alpha: 0.45);
+    final edge = Color.lerp(face, Colors.black, 0.35)!;
+    final radius = BorderRadius.circular(big ? 32 : 26);
+    final fontSize = big ? 26.0 : (small ? 16.0 : 21.0);
+    final text = Text(
+      label,
+      textAlign: TextAlign.center,
+      maxLines: small ? 1 : 2,
+      style: KidTheme.of(context).style(
+        KidRole.dialog,
+        color: Colors.white,
+        size: fontSize,
+        forText: label,
+      ),
+    );
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [BoxShadow(color: edge, offset: const Offset(0, 5))],
+      ),
+      child: Material(
+        color: face,
+        borderRadius: radius,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onPressed,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: big ? 20 : (small ? 10 : 15),
+            ),
+            child: small
+                // Small buttons sit two in a row: icon above a one-line label.
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, color: Colors.white, size: fontSize * 1.3),
+                      const SizedBox(height: 2),
+                      FittedBox(fit: BoxFit.scaleDown, child: text),
+                    ],
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon, color: Colors.white, size: fontSize * 1.3),
+                      const SizedBox(width: 10),
+                      Flexible(child: text),
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A round, colored icon button for the top bar.
+class _RoundIconButton extends StatelessWidget {
+  const _RoundIconButton({
+    required this.icon,
+    required this.color,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: color,
+        shape: const CircleBorder(
+          side: BorderSide(color: Colors.white, width: 2.5),
+        ),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onPressed,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Icon(icon, color: Colors.white, size: 28),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The chosen world as a card: its two kings face each other under the
+/// world's name. Tapping it opens the world picker in the Comcenter.
+class _WorldCard extends ConsumerWidget {
+  const _WorldCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final world = ref.watch(pieceSkinProvider).skin;
+    final kid = KidTheme.of(context);
+    final name = world.displayName(l10n);
+
+    Widget figure(PlayerColor color) {
+      final art = unitArt(world, FleetSkin.fallback, PieceType.king, color);
+      final image = Image.asset(art.asset, width: 96, height: 96);
+      return art.mirrored ? Transform.flip(flipX: true, child: image) : image;
+    }
+
+    final radius = BorderRadius.circular(28);
+    return Material(
+      color: Colors.white.withValues(alpha: 0.14),
+      borderRadius: radius,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const ComcenterScreen())),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          child: Row(
+            children: [
+              figure(PlayerColor.white),
+              Expanded(
+                child: Column(
+                  children: [
+                    Text(
+                      l10n.worldTitle,
+                      style: kid.style(
+                        KidRole.body,
+                        color: Colors.white70,
+                        size: 15,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      name,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      style: kid.style(
+                        KidRole.dialog,
+                        color: Colors.white,
+                        size: 22,
+                        forText: name,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFDC5C),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        l10n.worldChange,
+                        style: kid.style(
+                          KidRole.dialog,
+                          color: const Color(0xFF7A5C00),
+                          size: 15,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              figure(PlayerColor.black),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Classic or hex board for the next single player or local game, as two
+/// big tiles.
 class _BoardPicker extends ConsumerWidget {
   const _BoardPicker();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final kid = KidTheme.of(context);
     final spec = ref.watch(_boardSpecProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _DialogLabel(l10n.lobbyBoard),
-        SegmentedButton<BoardSpec>(
-          segments: [
-            for (final option in _lobbyBoards)
-              ButtonSegment(
-                value: option,
-                icon: Icon(option.geometry is HexGeometry
-                    ? Icons.hexagon_outlined
-                    : Icons.grid_on),
-                label: Text(option.geometry is HexGeometry
-                    ? l10n.lobbyBoardHex
-                    : l10n.lobbyBoardClassic),
+        Row(
+          children: [
+            for (final option in _lobbyBoards) ...[
+              if (option != _lobbyBoards.first) const SizedBox(width: 12),
+              Expanded(
+                child: _BoardTile(
+                  hex: option.geometry is HexGeometry,
+                  label: option.geometry is HexGeometry
+                      ? l10n.lobbyBoardHex
+                      : l10n.lobbyBoardClassic,
+                  selected: option == spec,
+                  onTap: () =>
+                      ref.read(_boardSpecProvider.notifier).state = option,
+                ),
               ),
+            ],
           ],
-          selected: {spec},
-          showSelectedIcon: false,
-          onSelectionChanged: (selection) =>
-              ref.read(_boardSpecProvider.notifier).state = selection.first,
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         Text(
           l10n.lobbyBoardHint,
-          style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
+          style: kid.style(KidRole.body, color: Colors.white60, size: 13),
           textAlign: TextAlign.center,
         ),
       ],
@@ -718,36 +878,154 @@ class _BoardPicker extends ConsumerWidget {
   }
 }
 
-/// The chosen world, next to the board picker; the button opens the
-/// world picker in the Comcenter.
-class _WorldRow extends ConsumerWidget {
-  const _WorldRow();
+class _BoardTile extends StatelessWidget {
+  const _BoardTile({
+    required this.hex,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final bool hex;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final world = ref.watch(pieceSkinProvider).skin;
-    return Row(
-      children: [
-        Text(l10n.worldTitle,
-            style: TextStyle(color: Colors.grey.shade400, fontSize: 13)),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            world.displayName(l10n),
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.bold),
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(24);
+    return Material(
+      color: selected
+          ? const Color(0xFFFFDC5C)
+          : Colors.white.withValues(alpha: 0.12),
+      borderRadius: radius,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            children: [
+              Icon(
+                hex ? Icons.hexagon_rounded : Icons.grid_on_rounded,
+                size: 40,
+                color: selected ? const Color(0xFF7A5C00) : Colors.white70,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: KidTheme.of(context).style(
+                  KidRole.dialog,
+                  color: selected ? const Color(0xFF7A5C00) : Colors.white,
+                  size: 17,
+                  forText: label,
+                ),
+              ),
+            ],
           ),
         ),
-        TextButton(
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const ComcenterScreen()),
-          ),
-          child: Text(l10n.worldChange),
-        ),
-      ],
+      ),
     );
+  }
+}
+
+/// The open online games, shown once the player asked for them.
+class _OpenGames extends StatelessWidget {
+  const _OpenGames({
+    required this.games,
+    required this.busy,
+    required this.onJoin,
+  });
+
+  final AsyncValue<List<GameLobbyEntry>> games;
+  final bool busy;
+  final void Function(GameLobbyEntry) onJoin;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final kid = KidTheme.of(context);
+    final muted = kid.style(KidRole.body, color: Colors.white60, size: 14);
+    return games.when(
+      data: (list) {
+        if (list.isEmpty) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              l10n.lobbyNoOpenGames,
+              textAlign: TextAlign.center,
+              style: muted,
+            ),
+          );
+        }
+        return Column(
+          children: [
+            for (final game in list)
+              Card(
+                color: Colors.white.withValues(alpha: 0.12),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFF5C6BC0),
+                    child: Icon(Icons.face_rounded, color: Colors.white),
+                  ),
+                  title: Text(
+                    game.hostName,
+                    style: kid.style(
+                      KidRole.dialog,
+                      color: Colors.white,
+                      size: 17,
+                      forText: game.hostName,
+                    ),
+                  ),
+                  subtitle: Text(_age(l10n, game.createdAt), style: muted),
+                  trailing: ElevatedButton(
+                    onPressed: busy ? null : () => onJoin(game),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF43B581),
+                      foregroundColor: Colors.white,
+                      shape: const StadiumBorder(),
+                    ),
+                    child: Text(l10n.lobbyJoin),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+      loading: () => const Padding(
+        padding: EdgeInsets.all(12),
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (err, _) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          children: [
+            const Icon(
+              Icons.cloud_off_rounded,
+              color: Colors.white54,
+              size: 40,
+            ),
+            Text(l10n.lobbyCannotConnect, style: muted),
+            Text(
+              '$err',
+              style: const TextStyle(color: Colors.white38, fontSize: 11),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _age(AppLocalizations l10n, DateTime createdAt) {
+    final age = DateTime.now().difference(createdAt);
+    return age.inMinutes < 1
+        ? l10n.lobbyJustNow
+        : l10n.lobbyMinutesAgo(age.inMinutes);
   }
 }
 

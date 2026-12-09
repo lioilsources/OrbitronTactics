@@ -74,7 +74,7 @@ Moved from `CLAUDE.md` so it stays short. Short map and commands live there.
 - English (template) and Czech in `lib/l10n/app_{en,cs}.arb`; `flutter gen-l10n` writes the tracked `app_localizations*.dart` next to them. Use `context.l10n` (falls back to English without delegates, as in widget tests).
 - Catalog content stays English in pure Dart; `AppLocalizations.content()`, `maneuverName`, `storeTitle` and so on translate it from `content_cs.dart`. `l10n_test` fails when a key, placeholder or catalog text is missing in Czech or a Czech entry is stale.
 - `resolveAppLocale`: Czech for a Czech device, English for everything else (Flutter's own fallback would pick Czech, the first supported locale).
-- Fleet names stay proper nouns; the game's default player names (White, Black, Orbitron AI) are mapped for display in `game_screen.dart`.
+- Fleet names stay proper nouns; the game's default player names (White, Black, Archion AI) are mapped for display in `game_screen.dart`.
 
 ## Store screenshots
 

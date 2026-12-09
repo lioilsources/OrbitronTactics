@@ -1,4 +1,4 @@
-Archion is a strategy game for two that plays like chess and fights like an arcade shooter.
+Archion is a strategy game for two that plays like chess and fights like an arcade game.
 
 THREE WAYS TO WIN
 • Hold all five power fields at the end of your turn
@@ -8,17 +8,23 @@ THREE WAYS TO WIN
 PIECES WITH A TWIST
 Pawns strike diagonally and never step straight ahead. Bishops snipe over the front line. Knights are blocked by a Rook right in front of them. Lose your King or Queen and the survivor becomes the Last Warrior.
 
+TWO BOARDS
+Play on the classic 8×8 board or on a hexagon of six-sided cells, against the AI or a friend on one device.
+
 EVERY CAPTURE IS A BATTLE
-The two pieces become ships and fight it out in a real-time arena. Dodge, climb and dive; a shot only hits a ship at its own altitude. Raise your shield, spend energy and draw gestures to fly maneuvers: loops, barrel rolls, dashes and a signature move for every ship. After 45 seconds sudden death kicks in, so no duel drags on.
+The two pieces fight it out in a real-time arena. In the Space world they fly as ships: dodge, climb and dive; a shot only hits at its target's own altitude. In Rome × Carthage, Knights × Orcs, Heaven × Hell and the other worlds the figures themselves step off the board: bishops and queens shoot, while pawns, knights, rooks and kings close in and strike hand to hand. Draw gestures for maneuvers: loops, rolls, dashes and a signature move for every unit. After 45 seconds sudden death kicks in, so no duel drags on.
+
+SEVENTEEN WORLDS
+Space, Rome × Carthage, Knights × Orcs and Heaven × Hell are free. Thirteen more, from Samurai × Yōkai to Dwarves × Dragons, are optional purchases. Online games are fought in Space.
 
 PLAY YOUR WAY
 • Single player against an on-device AI on Easy, Medium or Hard
 • Two players on one device
 • Online and local WiFi multiplayer
 
-BUILD YOUR FLEET
-Win battles to earn credits, upgrade your units and learn new maneuvers. Pick your fleet and one of many board piece sets in the Comcenter. A short how-to-play guide shows the rules on first launch.
+BUILD YOUR ARMY
+Win battles to earn credits, upgrade your units and learn new maneuvers. Pick your world and your fleet in the Comcenter. A short how-to-play guide shows the rules on first launch.
 
-The whole game is free, with no ads and no account. Optional one-time purchases add premium fleets, maneuver packs and a retro chiptune soundtrack. Restore purchases is in the Store tab.
+The whole game is free, with no ads and no account. Optional one-time purchases add premium worlds, premium fleets for the Space world, maneuver packs and a retro chiptune soundtrack; they change how the game looks and sounds, not who wins. Restore purchases is in the Store tab.
 
 The game is in English and Czech.

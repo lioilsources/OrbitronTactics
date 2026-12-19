@@ -824,5 +824,9 @@
   "maneuverFamilyFlurry": "Flurry",
   "@maneuverFamilyFlurry": {
     "description": "Name of the volley maneuver for a standing figure"
+  },
+  "lobbyRateApp": "Rate the app",
+  "@lobbyRateApp": {
+    "description": "Lobby link to the app's store page to leave a rating."
   }
 }

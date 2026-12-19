@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ol1n_liveops/ol1n_liveops.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,6 +11,7 @@ import 'core/constants/release_constants.dart';
 import 'core/constants/supabase_constants.dart';
 import 'features/game/presentation/providers/piece_skin_provider.dart';
 import 'features/game/presentation/screens/lobby_screen.dart';
+import 'features/liveops/data/prefs_liveops_store.dart';
 import 'features/onboarding/data/onboarding_store.dart';
 import 'features/onboarding/presentation/onboarding_provider.dart';
 import 'features/progress/data/fleet_progress_store.dart';
@@ -37,6 +39,15 @@ Future<void> main() async {
     client,
     appVersion: '${info.version}+${info.buildNumber}',
   );
+
+  // The review prompt: native dialog only, after a won game, under the
+  // shared ol1n rules (see ol1n_liveops).
+  await Ol1nLiveOps.init(LiveOpsConfig(
+    app: 'archion',
+    appVersion: info.version,
+    appStoreId: '6786616881',
+    store: PrefsLiveOpsStore(prefs),
+  ));
 
   final container = ProviderContainer(
     overrides: [

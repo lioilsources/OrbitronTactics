@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ol1n_liveops/ol1n_liveops.dart';
 import 'package:orbitron_tactics/core/ai/ai_difficulty.dart';
 import 'package:orbitron_tactics/core/game_logic/models/fleet_progress.dart';
 import 'package:orbitron_tactics/core/game_logic/models/game_phase.dart';
@@ -148,6 +149,57 @@ void main() {
         {'mode': 'singlePlayer', 'difficulty': 'easy', 'won': false});
   });
 
+  group('review prompt', () {
+    // A player every rule of ol1n_liveops lets through: a week of playing,
+    // ten finished games, two minutes into the session.
+    Future<_FakeReviewPlatform> initLiveOps(LiveOpsStore liveOpsStore) async {
+      var now = DateTime(2026, 12, 19, 12);
+      final today = liveOpsDay(now);
+      for (final MapEntry(:key, :value) in {
+        LiveOpsReview.kInstallDay: '${today - 10}',
+        LiveOpsReview.kActiveDays: '7',
+        LiveOpsReview.kLastActiveDay: '${today - 1}',
+        LiveOpsReview.kCoreActions: '10',
+        LiveOpsReview.kVersion: '1.0.0',
+        LiveOpsReview.kVersionDays: '7',
+      }.entries) {
+        await liveOpsStore.write(key, value);
+      }
+      final platform = _FakeReviewPlatform();
+      await Ol1nLiveOps.init(
+        LiveOpsConfig(app: 'archion', appVersion: '1.0.0', store: liveOpsStore),
+        clock: () => now,
+        platform: platform,
+        observeLifecycle: false,
+      );
+      addTearDown(Ol1nLiveOps.resetForTest);
+      now = now.add(const Duration(minutes: 2));
+      return platform;
+    }
+
+    for (final (winner, requests) in [
+      (PlayerColor.white, 1),
+      (PlayerColor.black, 0),
+    ]) {
+      testWidgets(requests == 1 ? 'is asked for after a win' : 'never after a loss',
+          (tester) async {
+        final liveOpsStore = MemoryLiveOpsStore();
+        final platform = await initLiveOps(liveOpsStore);
+        final (container, _) = startGame(PlayerColor.white);
+        final game = container.read(gameStateProvider.notifier);
+
+        game.state =
+            game.state.copyWith(phase: GamePhase.finished, winner: winner);
+        await tester.pump(const Duration(seconds: 2));
+
+        expect(platform.requests, requests);
+        // A lost game is still a finished one, and no negative signal.
+        expect(liveOpsStore.values[LiveOpsReview.kCoreActions], '11');
+        expect(liveOpsStore.values[LiveOpsReview.kNegativeDay], isNull);
+      });
+    }
+  });
+
   testWidgets('each side flies its own fleet', (tester) async {
     final (container, controller) = startGame(PlayerColor.white);
 
@@ -168,4 +220,17 @@ void main() {
 
     expect(container.read(aiOpponentProvider), isNull);
   });
+}
+
+class _FakeReviewPlatform implements ReviewPlatform {
+  int requests = 0;
+
+  @override
+  Future<bool> isAvailable() async => true;
+
+  @override
+  Future<void> requestReview() async => requests++;
+
+  @override
+  Future<void> openStoreListing({String? appStoreId}) async {}
 }

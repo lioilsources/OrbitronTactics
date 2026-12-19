@@ -1,5 +1,10 @@
 # Changelog
 
+## [19/12/2026]
+- After a game won against the AI, the phone may now and then ask for a rating with its own dialog; never after a loss, and at most three times a year
+- The lobby has a link to rate the app in the store
+- The prices on the UNITS cards are readable: bold dark text on amber
+
 ## [09/12/2026]
 - The lobby is made for children: rounded kid fonts, bright colors, the chosen world as a card with its two kings, big board tiles and big buttons for playing the AI or on one device; WiFi and online play sit in a smaller panel below
 - On iOS the app's internal name is Archion

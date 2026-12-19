@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ol1n_liveops/ol1n_liveops.dart';
 
 import '../../../../core/ai/ai_difficulty.dart';
 import '../../../../core/ai/board_ai.dart';
@@ -191,6 +192,10 @@ class AiOpponentController {
     });
 
     final aiWon = state.winner == aiColor;
+    // Every finished game counts; only a win may bring the review prompt,
+    // and the package decides whether it does.
+    Ol1nLiveOps.coreAction('game_finished');
+    if (!aiWon) Ol1nLiveOps.review.happyMoment('game_won');
     _ref
         .read(fleetProgressProvider(playerFleetIdentity).notifier)
         .recordGame(won: !aiWon);

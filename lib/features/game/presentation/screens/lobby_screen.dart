@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cute_kid_fonts/cute_kid_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ol1n_liveops/ol1n_liveops.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/game_logic/board/board_geometry.dart';
 import '../../../../core/game_logic/board/board_spec.dart';
@@ -492,6 +493,22 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                             padding: EdgeInsets.only(top: 8),
                             child: LinearProgressIndicator(),
                           ),
+                        const SizedBox(height: 12),
+                        // Opens the store page, never the native dialog.
+                        Center(
+                          child: TextButton.icon(
+                            onPressed: Ol1nLiveOps.review.openStorePage,
+                            icon: const Icon(Icons.star_rounded,
+                                color: Color(0xFFFFDC5C)),
+                            label: Text(
+                              l10n.lobbyRateApp,
+                              style: KidTheme.of(context).style(KidRole.dialog,
+                                  color: Colors.white,
+                                  size: 17,
+                                  forText: l10n.lobbyRateApp),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),

@@ -879,4 +879,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maneuverFamilyFlurry => 'Flurry';
+
+  @override
+  String get lobbyRateApp => 'Rate the app';
 }

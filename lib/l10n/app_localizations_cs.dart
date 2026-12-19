@@ -880,4 +880,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get maneuverFamilyFlurry => 'Smršť';
+
+  @override
+  String get lobbyRateApp => 'Ohodnotit appku';
 }

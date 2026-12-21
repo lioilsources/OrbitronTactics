@@ -1,6 +1,7 @@
 # Changelog
 
-## [19/12/2026]
+## [21/12/2026]
+- The Ol1n Pass unlocks everything the Commander Edition does; packs bought earlier stay owned
 - After a game won against the AI, the phone may now and then ask for a rating with its own dialog; never after a loss, and at most three times a year
 - The lobby has a link to rate the app in the store
 - The prices on the UNITS cards are readable: bold dark text on amber

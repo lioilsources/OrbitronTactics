@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../battle/data/battle_music.dart';
 
 import '../../../telemetry/presentation/telemetry_provider.dart';
+import '../../data/pass_access.dart';
 import '../../data/store_catalog.dart';
 import '../providers/store_providers.dart';
 import 'store_item_preview.dart';
@@ -75,6 +76,7 @@ class _StoreTabState extends ConsumerState<StoreTab> {
             onTap: () => showStoreItemSheet(context, ref, item, from: 'store'),
           ),
         const SizedBox(height: 8),
+        const Center(child: PassButton()),
         Center(
           child: TextButton(
             onPressed: available && !_restoring ? _restore : null,

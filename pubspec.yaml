@@ -31,6 +31,13 @@ dependencies:
   shared_preferences: ^2.3.0
   flutter_soloud: ^4.1.7
   purchases_flutter: ^11.0.1
+  # Ol1n Pass: one purchase that unlocks every Ol1n app. On when the build
+  # has the RevenueCat keys, see lib/features/store/data/pass_access.dart.
+  ol1n_pass:
+    git:
+      url: https://github.com/lioilsources/Pass.git
+      ref: e50d21dd253cafd61998246baf609991531e6b17
+      path: ol1n_pass
   sentry_flutter: ^9.0.0
   package_info_plus: ^10.2.2
 

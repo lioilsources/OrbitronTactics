@@ -90,9 +90,13 @@ store yet".
 
 ## Apple — App Privacy answers
 
-- Data linked to the user: none (no account, no email).
-- Data not linked to the user: Purchases, Product Interaction, Crash Data,
-  Other Diagnostic Data, User ID (anonymous), Other User Content (nickname).
+- Data linked to the user: none (no account, no email) until the first
+  build with Ol1n Pass. From that build on: **Purchases** and **User ID**
+  are linked (the random Pass ID stays the same on the device and the
+  purchases are kept under it), purpose App Functionality.
+- Data not linked to the user: Product Interaction, Crash Data, Other
+  Diagnostic Data, Other User Content (nickname); before the Pass build also
+  Purchases and User ID (anonymous).
 - Tracking: **no**.
 
 ## Content rating

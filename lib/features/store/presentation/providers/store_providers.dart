@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/telemetry/telemetry.dart';
@@ -12,6 +13,7 @@ import '../../../telemetry/presentation/telemetry_provider.dart';
 import '../../data/entitlements.dart';
 import '../../data/entitlements_store.dart';
 import '../../data/music_choice_store.dart';
+import '../../data/pass_access.dart';
 import '../../data/purchase_service.dart';
 import '../../data/store_catalog.dart';
 
@@ -68,9 +70,31 @@ class EntitlementsNotifier extends StateNotifier<Entitlements> {
 
   late final StreamSubscription<Set<String>> _changes;
 
+  ValueListenable<bool>? _pass;
+  Future<void> Function()? _restorePass;
+
+  /// Makes Ol1n Pass a second way to own everything, and [restore] part of
+  /// Restore Purchases.
+  void attachPass(ValueListenable<bool> hasPass,
+      {Future<void> Function()? restore}) {
+    _pass?.removeListener(_onPassChanged);
+    _pass = hasPass..addListener(_onPassChanged);
+    _restorePass = restore;
+    _onPassChanged();
+  }
+
+  void _onPassChanged() {
+    if (!mounted) return;
+    final has = _pass?.value ?? false;
+    if (has == state.pass) return;
+    state = state.copyWith(pass: has);
+    _enforce();
+  }
+
   @override
   void dispose() {
     _changes.cancel();
+    _pass?.removeListener(_onPassChanged);
     super.dispose();
   }
 
@@ -128,6 +152,11 @@ class EntitlementsNotifier extends StateNotifier<Entitlements> {
   /// when the store could not be reached.
   Future<int?> restore() async {
     try {
+      await _restorePass?.call();
+    } catch (_) {
+      // The store's own restore below still runs.
+    }
+    try {
       final owned = await _service.restore();
       _apply(owned);
       _telemetry.event('restore', {'owned': state.products.length});
@@ -145,6 +174,12 @@ class EntitlementsNotifier extends StateNotifier<Entitlements> {
     };
     state = state.copyWith(products: known);
     _store.save(state);
+    _enforce();
+  }
+
+  /// Hands owned packs to the fleet, and swaps a fleet or world that is no
+  /// longer owned (a refund) for the default.
+  void _enforce() {
     for (final pack in state.ownedPacks) {
       _grantPack(pack);
     }
@@ -161,7 +196,7 @@ final entitlementsProvider =
     StateNotifierProvider<EntitlementsNotifier, Entitlements>((ref) {
   FleetProgressNotifier player() =>
       ref.read(fleetProgressProvider(playerFleetIdentity).notifier);
-  return EntitlementsNotifier(
+  return PassAccess.attach(EntitlementsNotifier(
     store: ref.watch(entitlementsStoreProvider),
     service: ref.watch(purchaseServiceProvider),
     telemetry: ref.read(telemetryProvider),
@@ -173,7 +208,7 @@ final entitlementsProvider =
         ref.read(chosenBattleMusicProvider.notifier).choose(music),
     world: () => ref.read(pieceSkinProvider).skin,
     selectWorld: (world) => ref.read(pieceSkinProvider.notifier).select(world),
-  );
+  ));
 });
 
 /// Where the battle music choice is kept. `main()` keeps it on the device.

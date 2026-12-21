@@ -10,16 +10,22 @@ import 'purchase_service.dart';
 /// one-time purchase; the game maps product ids to content itself, so no
 /// RevenueCat entitlements need setting up.
 class RevenueCatPurchaseService extends PurchaseService {
-  RevenueCatPurchaseService(this._apiKey);
+  /// [configure] replaces the SDK set-up when someone else owns it: with
+  /// Ol1n Pass, the Pass package configures RevenueCat under the Pass ID
+  /// shared by every Ol1n app, and this service only uses it.
+  RevenueCatPurchaseService(this._apiKey, {Future<void> Function()? configure})
+      : _configure = configure;
 
   final String _apiKey;
+  final Future<void> Function()? _configure;
   Future<void>? _configured;
   final Map<String, StoreProduct> _products = {};
 
   final _changes = StreamController<Set<String>>.broadcast();
 
   Future<void> _ready() => _configured ??=
-      Purchases.configure(PurchasesConfiguration(_apiKey)).then((_) {
+      (_configure?.call() ?? Purchases.configure(PurchasesConfiguration(_apiKey)))
+          .then((_) {
         // A pending payment completes later, maybe with the app closed;
         // RevenueCat reports it here, and on the next start.
         Purchases.addCustomerInfoUpdateListener(

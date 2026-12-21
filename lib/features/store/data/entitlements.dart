@@ -14,7 +14,13 @@ class Entitlements {
     this.legacyFleets = const {},
     this.legacyWorlds = const {},
     this.worldsSettled = true,
+    this.pass = false,
   });
+
+  /// The player owns Ol1n Pass, which hands over everything Commander
+  /// Edition does while it lasts. Never cached: a refunded Pass takes it
+  /// back, and the Pass package keeps its own cache.
+  final bool pass;
 
   /// Store product ids owned, as the store reports them.
   final Set<String> products;
@@ -29,7 +35,8 @@ class Entitlements {
   /// before worlds were sold, so the world chosen then can still be kept.
   final bool worldsSettled;
 
-  bool get commander => products.contains(StoreCatalog.commanderId);
+  bool get commander =>
+      pass || products.contains(StoreCatalog.commanderId);
 
   bool ownsFleet(FleetSkin skin) =>
       !skin.premium ||
@@ -79,12 +86,14 @@ class Entitlements {
     Set<String>? legacyFleets,
     Set<String>? legacyWorlds,
     bool? worldsSettled,
+    bool? pass,
   }) =>
       Entitlements(
         products: products ?? this.products,
         legacyFleets: legacyFleets ?? this.legacyFleets,
         legacyWorlds: legacyWorlds ?? this.legacyWorlds,
         worldsSettled: worldsSettled ?? this.worldsSettled,
+        pass: pass ?? this.pass,
       );
 
   factory Entitlements.fromJson(Map<String, dynamic> json) {
@@ -112,14 +121,16 @@ class Entitlements {
       _sameSet(other.products, products) &&
       _sameSet(other.legacyFleets, legacyFleets) &&
       _sameSet(other.legacyWorlds, legacyWorlds) &&
-      other.worldsSettled == worldsSettled;
+      other.worldsSettled == worldsSettled &&
+      other.pass == pass;
 
   @override
   int get hashCode => Object.hash(
       Object.hashAllUnordered(products),
       Object.hashAllUnordered(legacyFleets),
       Object.hashAllUnordered(legacyWorlds),
-      worldsSettled);
+      worldsSettled,
+      pass);
 
   static bool _sameSet(Set<String> a, Set<String> b) =>
       a.length == b.length && a.containsAll(b);

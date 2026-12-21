@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbitron_tactics/core/game_logic/models/fleet_progress.dart';
@@ -212,6 +213,53 @@ void main() {
     expect(outcome, isA<PurchaseFailed>());
     expect(c.read(entitlementsProvider), cached);
     expect(await notifier.restore(), isNull);
+  });
+  group('Ol1n Pass', () {
+    test('owns everything while it lasts and gives the fleet back after',
+        () async {
+      await fleets.save(playerFleetIdentity,
+          const FleetProgress(skin: 'crystal_choir'));
+      final c = container(store: MemoryEntitlementsStore(const Entitlements()));
+      final notifier = c.read(entitlementsProvider.notifier);
+      final pass = ValueNotifier(false);
+      notifier.attachPass(pass);
+      await notifier.sync();
+      expect(player(c).skin, FleetSkin.fallback.slug);
+
+      pass.value = true;
+      final owned = c.read(entitlementsProvider);
+      expect(owned.commander, isTrue);
+      expect(owned.ownsFleet(FleetSkin.fromSlug('crystal_choir')), isTrue);
+      for (final item in StoreCatalog.items) {
+        expect(owned.owns(item), isTrue, reason: item.id);
+      }
+      expect(owned.products, isEmpty);
+
+      // A refunded Pass takes it back; nothing was cached as bought.
+      c
+          .read(fleetProgressProvider(playerFleetIdentity).notifier)
+          .setSkin('crystal_choir');
+      pass.value = false;
+      expect(c.read(entitlementsProvider).commander, isFalse);
+      expect(player(c).skin, FleetSkin.fallback.slug);
+    });
+
+    test('Restore purchases restores the Pass too', () async {
+      final c = container();
+      final notifier = c.read(entitlementsProvider.notifier);
+      var passRestores = 0;
+      notifier.attachPass(ValueNotifier(false),
+          restore: () async => passRestores++);
+
+      await notifier.restore();
+
+      expect(passRestores, 1);
+    });
+
+    test('the Pass is never cached', () {
+      const e = Entitlements(pass: true);
+      expect(Entitlements.fromJson(e.toJson()).pass, isFalse);
+    });
   });
 }
 

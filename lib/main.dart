@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -18,6 +20,7 @@ import 'features/progress/data/fleet_progress_store.dart';
 import 'features/progress/presentation/providers/fleet_progress_provider.dart';
 import 'features/store/data/entitlements_store.dart';
 import 'features/store/data/music_choice_store.dart';
+import 'features/store/data/pass_access.dart';
 import 'features/store/data/purchase_service.dart';
 import 'features/store/data/revenuecat_purchase_service.dart';
 import 'features/store/presentation/providers/store_providers.dart';
@@ -95,7 +98,14 @@ PurchaseService _purchaseService(SharedPreferences prefs) {
     TargetPlatform.iOS => ReleaseConstants.revenueCatAppleKey,
     _ => '',
   };
-  if (key.isNotEmpty) return RevenueCatPurchaseService(key);
+  if (key.isNotEmpty) {
+    if (!PassAccess.available) return RevenueCatPurchaseService(key);
+    // Ol1n Pass owns the SDK set-up; start it now, so a Pass unlocks the
+    // game even before the store is opened.
+    unawaited(PassAccess.configure(prefs));
+    return RevenueCatPurchaseService(key,
+        configure: () => PassAccess.configure(prefs));
+  }
   if (kDebugMode) return DebugPurchaseService(prefs);
   return const UnavailablePurchaseService();
 }

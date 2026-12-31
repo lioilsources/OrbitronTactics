@@ -44,6 +44,7 @@ assets/fleets/               # Battle ship sprites, one folder per fleet
 assets/audio/                # Battle music and effects (tools/battle_audio)
 lib/l10n/                    # English and Czech (ARB, generated localizations, content_cs.dart)
 supabase/                    # Supabase schema and migrations
+babylon/                     # TypeScript web client (Vite, Babylon.js), gate: cd babylon && npm ci && npm run gate
 tools/                       # Asset generators: battle_audio, fleet_art, faction_art (see their READMEs)
 docs/                        # Architecture notes, privacy policy, store listing, store/ screenshots
 release.example.json         # --dart-define-from-file keys for release builds
@@ -61,7 +62,7 @@ release.example.json         # --dart-define-from-file keys for release builds
 
 ## Platforms
 
-iOS, Android, Windows. Release steps that need accounts: `Prompts/10-RELEASE-checklist.md`.
+iOS and Android (Flutter); the Babylon.js web client in `babylon/` is a port in progress (`babylon/PORT.md`, deploy via `.github/workflows/web.yml`). Release steps that need accounts: `Prompts/10-RELEASE-checklist.md`.
 
 ## More
 

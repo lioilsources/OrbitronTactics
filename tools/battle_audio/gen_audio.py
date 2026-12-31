@@ -16,7 +16,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-API = os.environ.get("AUDIO_API", "http://192.168.88.66:8093")
+API = os.environ.get("AUDIO_API") or f"http://{os.environ.get('SPARK_HOST', 'localhost')}:8093"
 HERE = Path(__file__).resolve().parent
 RAW = HERE / "raw"
 SEED_SALT = 0

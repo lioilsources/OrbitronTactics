@@ -59,6 +59,9 @@ class BattleStateNotifier extends StateNotifier<BattleState?> {
           );
         } else if (event is ManeuverStartedEvent) {
           applyOpponentManeuver(event);
+        } else if (event is BattleResolvedEvent &&
+            session.localColor != _attackerColor) {
+          _applyAttackerVerdict(event.mutualDestruction ? null : event.winner);
         }
       });
     }
@@ -164,6 +167,27 @@ class BattleStateNotifier extends StateNotifier<BattleState?> {
       force: true,
       origin: (x: event.originX, altitude: event.originAltitude),
       enemyAtStart: (x: event.enemyX, altitude: event.enemyAltitude),
+    );
+  }
+
+  /// Ends the defender's arena the way the attacker's phone saw it end, even
+  /// if this one already saw another winner: that verdict is on the board.
+  void _applyAttackerVerdict(PlayerColor? winner) {
+    final current = state;
+    if (current == null) return;
+    _resolveSent = true;
+    _timer?.cancel();
+    _timer = null;
+    // Not copyWith: it cannot clear the winner.
+    state = BattleState(
+      attacker: current.attacker,
+      defender: current.defender,
+      projectiles: current.projectiles,
+      impacts: current.impacts,
+      elapsedMs: current.elapsedMs,
+      isFinished: true,
+      winner: winner,
+      balance: current.balance,
     );
   }
 

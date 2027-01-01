@@ -1,5 +1,10 @@
 # Changelog
 
+## [01/01/2027]
+- WiFi games: a capture opens the battle on both phones, and both boards take its result, decided on the attacker's phone; before, the attacked player's game stayed stuck in the battle
+- WiFi games: both phones play with the same power fields, the host's. Both phones need this version
+- A robot plays random games between two phones and compares them after every event
+
 ## [21/12/2026]
 - The Ol1n Pass unlocks everything the Commander Edition does; packs bought earlier stay owned
 - After a game won against the AI, the phone may now and then ask for a rating with its own dialog; never after a loss, and at most three times a year

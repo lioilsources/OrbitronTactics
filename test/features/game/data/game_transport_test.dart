@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbitron_tactics/features/game/data/game_event.dart';
 import 'package:orbitron_tactics/features/game/data/game_transport.dart';
+import 'package:orbitron_tactics/core/game_logic/engine/power_field_generator.dart';
 import 'package:orbitron_tactics/core/game_logic/models/piece.dart';
 import 'package:orbitron_tactics/core/game_logic/models/position.dart';
 import 'package:orbitron_tactics/core/game_logic/models/move.dart';
@@ -158,6 +159,19 @@ void main() {
       final json = event.toJson();
       final restored = GameEvent.fromJson(json);
       expect(restored, isA<GameStartedEvent>());
+    });
+
+    test('GameStartedEvent carries the host power fields', () {
+      final fields = PowerFieldGenerator.generateFromVariant(3);
+      final json = jsonDecode(
+              jsonEncode(GameStartedEvent(powerFields: fields).toJson()))
+          as Map<String, dynamic>;
+      // Older apps read only the type.
+      expect(json['type'], 'game_started');
+      expect((GameEvent.fromJson(json) as GameStartedEvent).powerFields, fields);
+
+      final old = GameEvent.fromJson(const {'type': 'game_started'});
+      expect((old as GameStartedEvent).powerFields, isNull);
     });
 
     test('GameOverEvent round-trips through JSON', () {

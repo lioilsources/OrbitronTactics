@@ -1,6 +1,7 @@
 import '../../../core/game_logic/models/formation.dart';
 import '../../../core/game_logic/models/move.dart';
 import '../../../core/game_logic/models/piece.dart';
+import '../../../core/game_logic/models/power_field.dart';
 
 
 /// Events exchanged between players over the transport layer.
@@ -21,7 +22,11 @@ sealed class GameEvent {
           move: Move.fromJson(json['move'] as Map<String, dynamic>),
         );
       case 'game_started':
-        return const GameStartedEvent();
+        return GameStartedEvent(
+          powerFields: (json['powerFields'] as List?)
+              ?.map((f) => PowerField.fromJson(f as Map<String, dynamic>))
+              .toList(),
+        );
       case 'game_over':
         return GameOverEvent(
           winner: PlayerColor.values.byName(json['winner'] as String),
@@ -96,10 +101,19 @@ class MoveMadeEvent extends GameEvent {
 }
 
 class GameStartedEvent extends GameEvent {
-  const GameStartedEvent();
+  /// The host's power fields, for a guest that could not draw the same ones
+  /// itself. Null when both sides know them, and from older apps; older apps
+  /// ignore them.
+  final List<PowerField>? powerFields;
+
+  const GameStartedEvent({this.powerFields});
 
   @override
-  Map<String, dynamic> toJson() => {'type': 'game_started'};
+  Map<String, dynamic> toJson() => {
+        'type': 'game_started',
+        if (powerFields != null)
+          'powerFields': [for (final f in powerFields!) f.toJson()],
+      };
 }
 
 class GameOverEvent extends GameEvent {

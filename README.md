@@ -106,6 +106,11 @@ STORE_SCREENSHOTS=1 flutter test test/store_screenshots
 # Tests (as CI runs them)
 flutter test --exclude-tags slow
 
+# Two-phone robot: random online and WiFi games, both phones compared after
+# every event. A long run, and the replay of a seed it reported
+GAME_BOT_RUNS=5000 flutter test test/features/game/data/two_phones_bot_test.dart
+GAME_BOT_SEED=42 flutter test test/features/game/data/two_phones_bot_test.dart
+
 # AI self-play, Hard vs Medium (~1 min)
 flutter test --tags slow
 ```

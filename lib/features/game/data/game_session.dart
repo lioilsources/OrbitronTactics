@@ -40,6 +40,7 @@ class GameSession {
     required this.transport,
     required GameState initialState,
     this.battleMode = false,
+    this.announcesPowerFields = false,
   }) : _state = initialState;
 
   /// Current game state.
@@ -56,9 +57,14 @@ class GameSession {
 
   /// Start listening for remote events and connection status.
   Future<void> start() async {
-    await transport.connect();
+    // Listen first: the opponent's first event may arrive together with the
+    // connection, and a broadcast stream drops what nobody listens to.
     _eventSub = transport.events.listen(_handleRemoteEvent);
     _connectionSub = transport.connectionStatus.listen(_handleConnectionStatus);
+    await transport.connect();
+    if (announcesPowerFields) {
+      transport.send(GameStartedEvent(powerFields: _state.board.powerFields));
+    }
   }
 
   void _handleConnectionStatus(ConnectionStatus status) {
@@ -80,6 +86,11 @@ class GameSession {
 
   /// Whether this session uses the battle arena (localWifi mode).
   final bool battleMode;
+
+  /// Whether this side tells the opponent its power fields once connected.
+  /// The WiFi host does: the two phones do not share a game id to draw the
+  /// same fields from, as online players do.
+  final bool announcesPowerFields;
 
   /// The capture move that is pending battle resolution.
   Move? _pendingBattleMove;
@@ -159,11 +170,13 @@ class GameSession {
   }
 
   /// Resolve the current battle with the given winner; null when both
-  /// units fell together.
+  /// units fell together. Each phone runs the arena by its own clock and may
+  /// see another winner, so the attacker's phone decides; the defender's
+  /// waits for its [BattleResolvedEvent].
   void resolveBattle(PlayerColor? winner) {
     if (_state.phase != GamePhase.battle) return;
     final pending = _pendingBattleMove;
-    if (pending == null) return;
+    if (pending == null || pending.piece.color != localColor) return;
 
     final (newState, _) = GameEngine.resolveBattle(_state, pending, winner);
     _pendingBattleMove = null;
@@ -209,6 +222,9 @@ class GameSession {
       case MoveMadeEvent(:final move):
         // Validate the remote move (anti-cheat for future server mode)
         if (_state.currentTurn != localColor) {
+          if (battleMode && move.capturedPiece != null) {
+            _pendingBattleMove = move;
+          }
           _state =
               GameEngine.applyMove(_state, move, triggerBattle: battleMode);
           _stateController.add(_state);
@@ -218,9 +234,13 @@ class GameSession {
           _state = GameEngine.applyFormation(_state, color, formation);
           _stateController.add(_state);
         }
-      case GameStartedEvent():
-        // State already transitioned in applyFormation
-        break;
+      case GameStartedEvent(:final powerFields):
+        // The phase already changed in applyFormation
+        if (powerFields != null) {
+          _state = _state.copyWith(
+              board: _state.board.copyWith(powerFields: powerFields));
+          _stateController.add(_state);
+        }
       case GameOverEvent():
         // State already reflects game over from applyMove
         break;
@@ -237,7 +257,7 @@ class GameSession {
         // Handled by battleStateProvider via the event stream
         break;
       case BattleResolvedEvent(:final winner, :final mutualDestruction):
-        // Apply if we haven't resolved locally yet (guest receiving host result)
+        // The attacker's phone decided the battle; see [resolveBattle]
         if (_state.phase == GamePhase.battle && _pendingBattleMove != null) {
           final (newState, _) = GameEngine.resolveBattle(_state,
               _pendingBattleMove!, mutualDestruction ? null : winner);
@@ -306,32 +326,38 @@ class GameSession {
   }
 
   /// Create a local WiFi session for the host player.
+  /// Tests pass [gameId] and [transport] to replay a game without a network.
   static GameSession createLocalWifiHostSession({
     required String localPlayerName,
     required void Function(String address) onReady,
+    String? gameId,
+    GameTransport? transport,
   }) {
-    final id = 'wifi-${DateTime.now().millisecondsSinceEpoch}';
-    final transport = HostWifiTransport(onReady: onReady);
+    final id = gameId ?? 'wifi-${DateTime.now().millisecondsSinceEpoch}';
     final initialState = _buildWifiInitialState(id, localPlayerName, 'Guest');
     return GameSession(
       localColor: PlayerColor.white,
-      transport: transport,
+      transport: transport ?? HostWifiTransport(onReady: onReady),
       initialState: initialState,
       battleMode: true,
+      announcesPowerFields: true,
     );
   }
 
-  /// Create a local WiFi session for the guest player.
+  /// Create a local WiFi session for the guest player. Its own power fields
+  /// only stand until the host's arrive.
+  /// Tests pass [gameId] and [transport] to replay a game without a network.
   static GameSession createLocalWifiGuestSession({
     required String hostAddress,
     required String localPlayerName,
+    String? gameId,
+    GameTransport? transport,
   }) {
-    final id = 'wifi-guest-${DateTime.now().millisecondsSinceEpoch}';
-    final transport = GuestWifiTransport(hostAddress: hostAddress);
+    final id = gameId ?? 'wifi-guest-${DateTime.now().millisecondsSinceEpoch}';
     final initialState = _buildWifiInitialState(id, 'Host', localPlayerName);
     return GameSession(
       localColor: PlayerColor.black,
-      transport: transport,
+      transport: transport ?? GuestWifiTransport(hostAddress: hostAddress),
       initialState: initialState,
       battleMode: true,
     );
@@ -353,19 +379,15 @@ class GameSession {
   }
 
   /// Create an online game session via Supabase Broadcast.
+  /// Tests pass [transport] to play without a server.
   static GameSession createOnlineSession({
     required String gameId,
     required PlayerColor localColor,
     required String localPlayerName,
     required String remotePlayerName,
     required SupabaseClient client,
+    GameTransport? transport,
   }) {
-    final transport = SupabaseGameTransport(
-      gameId: gameId,
-      localColorName: localColor.name,
-      client: client,
-    );
-
     final initialState = GameEngine.createGame(
       gameId: gameId,
       playerWhite: Player(
@@ -398,7 +420,12 @@ class GameSession {
 
     final session = GameSession(
       localColor: localColor,
-      transport: transport,
+      transport: transport ??
+          SupabaseGameTransport(
+            gameId: gameId,
+            localColorName: localColor.name,
+            client: client,
+          ),
       initialState: ready,
     );
     // Mark the row finished at once instead of leaving it 'playing' until
